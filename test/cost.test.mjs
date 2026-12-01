@@ -29,7 +29,7 @@ test("the rows add up to the total, and AGENTS.md is what the model gets", () =>
   assert.equal(row(r, "tools").chars, TOOLS.reduce((n, t) => n + t[1], 0) + TOOLS.length + 1, "the definitions are one JSON array");
   assert.equal(row(r, "agents").chars, c.agents.chars);
   assert.equal(row(r, "mcp").chars, null);
-  assert.deepEqual(r.recorded, { codex: "0.170.0", model: "gpt-5.5", on: REC.on, system: REC.system, exact: REC.exact });
+  assert.deepEqual(r.recorded, { codex: "0.172.0", model: "gpt-5.5", on: REC.on, system: REC.system, exact: REC.exact });
   assert.equal(row(r, "namespaces").chars, `${NAMESPACES_HEAD}${NAMESPACES_BUNDLED.join("\n")}${NAMESPACES_TAIL}`.length, "the recorded namespaces, with no MCP server");
   assert.equal(row(r, "namespaces").source, "recorded");
 });

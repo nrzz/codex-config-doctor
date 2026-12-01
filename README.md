@@ -96,7 +96,7 @@ Prints what Codex will use. The first lines say where Codex looks (its home, and
 
 ```text
 $ codex-config-doctor show
-codex-config-doctor 1.2.1  what Codex will do with this configuration
+codex-config-doctor 1.2.2  what Codex will do with this configuration
 project   /home/runner/shop
 codex     /home/runner/.codex  (the default, ~/.codex)
 trust     trusted, by the entry for this folder (/home/runner/shop)
@@ -148,7 +148,7 @@ The findings, worst first within the order of the files. Each says where (file a
 
 ```text
 $ codex-config-doctor lint
-codex-config-doctor 1.2.1  lint
+codex-config-doctor 1.2.2  lint
 project   /home/runner/shop
 codex     /home/runner/.codex
 
@@ -210,7 +210,7 @@ On Windows, `lint` also says what Codex does when no sandbox is selected, which 
 
 ```text
 C:\Users\me\shop> codex-config-doctor lint
-codex-config-doctor 1.2.1  lint
+codex-config-doctor 1.2.2  lint
 project   C:\Users\me\shop
 codex     C:\Users\me\.codex
 
@@ -231,7 +231,7 @@ Takes one shell command in quotes. It applies your approval policy, your sandbox
 
 ```text
 $ codex-config-doctor why "git status"
-codex-config-doctor 1.2.1  why
+codex-config-doctor 1.2.2  why
 command   git status
 settings  approval_policy on-request; sandbox_mode workspace-write; shell bash
 
@@ -250,7 +250,7 @@ Judged as 1 command:
 
 ```text
 $ codex-config-doctor why "git push origin main"
-codex-config-doctor 1.2.1  why
+codex-config-doctor 1.2.2  why
 command   git push origin main
 settings  approval_policy on-request; sandbox_mode workspace-write; shell bash
 
@@ -267,7 +267,7 @@ Judged as 1 command:
 
 ```text
 $ codex-config-doctor why "git status && rm -rf build"
-codex-config-doctor 1.2.1  why
+codex-config-doctor 1.2.2  why
 command   git status && rm -rf build
 settings  approval_policy on-request; sandbox_mode workspace-write; shell bash
 
@@ -287,7 +287,7 @@ Judged as 2 commands (the script was split):
 
 ```text
 $ codex-config-doctor why "npm publish"
-codex-config-doctor 1.2.1  why
+codex-config-doctor 1.2.2  why
 command   npm publish
 settings  approval_policy on-request; sandbox_mode workspace-write; shell bash
 
@@ -315,7 +315,7 @@ On Windows with no sandbox selected there is nothing to run a command in, so eve
 
 ```text
 C:\Users\me\shop> codex-config-doctor why "echo hi"
-codex-config-doctor 1.2.1  why
+codex-config-doctor 1.2.2  why
 command   echo hi
 settings  approval_policy on-request; sandbox_mode read-only; Windows sandbox not selected; shell powershell
 
@@ -335,7 +335,7 @@ The AGENTS.md files in the order Codex reads them. For each: its path, its size,
 
 ```text
 $ codex-config-doctor agents
-codex-config-doctor 1.2.1  agents
+codex-config-doctor 1.2.2  agents
 project   /home/runner/shop  (root /home/runner/shop)
 cap       project_doc_max_bytes 1,900
 
@@ -349,7 +349,7 @@ With the working folder in `app/`, the second file does not fit in the 1,900 byt
 
 ```text
 $ codex-config-doctor agents --project /home/runner/shop/app
-codex-config-doctor 1.2.1  agents
+codex-config-doctor 1.2.2  agents
 project   /home/runner/shop/app  (root /home/runner/shop)
 cap       project_doc_max_bytes 1,900
 
@@ -366,21 +366,21 @@ What the first request of a session carries before your words, in characters and
 
 ```text
 $ codex-config-doctor cost
-codex-config-doctor 1.2.1  cost
+codex-config-doctor 1.2.2  cost
 project   /home/runner/shop
 What the first request of a session carries before your words. Tokens are characters / 4, an estimate.
-"computed" comes from your files; "recorded" is what Codex 0.170.0 sent with model gpt-5.5 on Linux (2026-11-19) and moves with the version, the model and the system.
+"computed" comes from your files; "recorded" is what Codex 0.172.0 sent with model gpt-5.5 on Linux (2026-12-01) and moves with the version, the model and the system.
 
                             characters  tokens  source
-  Base instructions         21,299      5,325   recorded: Codex 0.170.0, model gpt-5.5
+  Base instructions         21,299      5,325   recorded: Codex 0.172.0, model gpt-5.5
   Skills                    4,676       1,169   recorded: 4 bundled skills; the how-to text is about 2,600 of the characters
   Permissions               4,039       1,010   recorded: approval on-request, sandbox workspace-write
   AGENTS.md                 1,458       365     computed: 1 project file and the global file, 1,458 bytes
   Environment               853         213     recorded: the folder, the shell, the date, the time zone and the sandbox; moves with the length of the folder's path (and by a few characters with the names of the shell and the time zone)
-  Tool definitions (13)     10,806      2,702   recorded: exec_command 1,564, write_stdin 784, list_mcp_resources 628, list_mcp_resource_templates 717, read_mcp_resource 526, request_user_input 1,355, apply_patch 846, view_image 371, get_goal 281, create_goal 760, update_goal 2,172, tool_search 699, web_search 89
+  Tool definitions (13)     10,771      2,693   recorded: exec_command 1,529, write_stdin 784, list_mcp_resources 628, list_mcp_resource_templates 717, read_mcp_resource 526, request_user_input 1,355, apply_patch 846, view_image 371, get_goal 281, create_goal 760, update_goal 2,172, tool_search 699, web_search 89
   Deferred tool namespaces  104         26      recorded: multi_agent_v1: the groups of tools the model can load with tool_search, named in the developer message
   MCP servers (1)           -           -       not measured: docs: the three resource tools they bring are counted under tool definitions, and the namespace of each one that starts under deferred tool namespaces; a server's own tools are not in the first request (Codex defers them behind tool_search: 2, 3, 30 and 60 tools gave the same request), so they cost when the model loads them, which this tool does not measure because it starts no server
-  Total                     43,235      10,809
+  Total                     43,200      10,800
 
 Yours (AGENTS.md and your skills): 1,458 characters, about 365 tokens, on every request of the session.
 ```
@@ -492,7 +492,7 @@ It reads, on your machine only, the places below. What it says about Codex is wh
 
 **The Windows sandbox**: with no implementation selected (`windows.sandbox` unset and `features.prefer_mxc` not true), `sandbox_mode = "workspace-write"` becomes read-only in the prompt the model gets, and every command that no allow rule covers asks, even `echo hi`; with `approval_policy = "never"` it is refused. `windows.sandbox = "unelevated"` (or `"mxc"` on a Windows that has MXC) selects an implementation and the same commands run inside it. `features.prefer_mxc` picks MXC only where it is available, and where it is not Codex selects nothing and does not fall back to `unelevated`.
 
-**What `cost` computes and what it records**: the AGENTS.md message and the skills block are built from your files by the rules above and were compared with Codex's, character for character, and so were the deferred tool namespaces. The base instructions, the tool definitions, the namespaces Codex brings, the permissions text and the environment text are Codex's own: they are recorded in `src/recorded.mjs` from Codex 0.170.0 on Windows, Linux and macOS (on 19 November 2026; first from 0.163.0), and the permissions and environment figures are adjusted to the length of your folder's path. `test/record-oracles.mjs recorded` and the `record` workflow write them again for a newer Codex.
+**What `cost` computes and what it records**: the AGENTS.md message and the skills block are built from your files by the rules above and were compared with Codex's, character for character, and so were the deferred tool namespaces. The base instructions, the tool definitions, the namespaces Codex brings, the permissions text and the environment text are Codex's own: they are recorded in `src/recorded.mjs` from Codex 0.172.0 on Windows, Linux and macOS (on 1 December 2026; first from 0.163.0; the only figure that moved since 0.170.0 is `exec_command`, whose `login` parameter has a new description from 0.171.0), and the permissions and environment figures are adjusted to the length of your folder's path. `test/record-oracles.mjs recorded` and the `record` workflow write them again for a newer Codex.
 
 ### Privacy
 
@@ -586,7 +586,7 @@ Checked on 17 October 2026 on Windows 11 Home (build 10.0.26300, x64) with Node 
 - **The hash of an `mcp_tool` hook handler with an `input` table** is not reproduced (the key and the status are). The handler types `prompt` and `agent` are read and not checked.
 - **That `ask` marks a hook run as failed** is the documentation's word; Codex printed nothing about it (`hook-ask-unsupported` is a `docs` finding). The same goes for `rules-unevaluated`, the finding for a rules file that uses Starlark the reader does not run.
 - **Other shells and wrappers.** On the macOS runner Codex used `/bin/bash -lc`, so a Mac whose login shell is zsh, and fish or nushell anywhere, were not tried. For the dangerous commands, `sudo` and `env` in front of `rm` were put to the binary; `sudo -u root`, `nohup`, `command`, `time`, the PowerShell aliases `rmdir`, `rd` and `erase`, an abbreviated `-Force` and `Start-Process` through its aliases were not.
-- **Another Codex.** The recorded figures of the first request are Codex 0.170.0's; the keys, the feature flags and the banned prefixes are Codex 0.163.0's, and the real-binary checks still agree with them on 0.170.0. A newer Codex may add a key that `lint` reports as unknown; the weekly run of the real-binary checks is there to show it, and `test/record-oracles.mjs` writes the records again.
+- **Another Codex.** The recorded figures of the first request are Codex 0.172.0's; the keys, the feature flags and the banned prefixes are Codex 0.163.0's, and the real-binary checks still agree with them on 0.172.0. A newer Codex may add a key that `lint` reports as unknown; the weekly run of the real-binary checks is there to show it, and `test/record-oracles.mjs` writes the records again.
 - **Tokens** are characters divided by four, an estimate, not the count of a tokenizer. The permissions and environment blocks hold names from your machine (the folder, the time zone, the shell, the temporary folder), so they differ from the recorded figures by a few dozen characters; the checks allow 20 for the environment block.
 - **What a model does** is not part of any of this: the fake API answers with a scripted command or a fixed text.
 - **`mcp-disabled-tools-unknown`**, a finding for a tool name in `disabled_tools` that the server does not have, is not written: it needs the server to list its tools.

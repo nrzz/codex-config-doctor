@@ -1,8 +1,8 @@
-// What Codex 0.170.0 sent in the first request of a session, recorded with the fake API of test/codex-sandbox.mjs
+// What Codex 0.172.0 sent in the first request of a session, recorded with the fake API of test/codex-sandbox.mjs
 // (`E2E_CODEX=... node test/record-oracles.mjs recorded` writes this file again; test/measure.mjs does the measuring). `cost` uses these
 // where it cannot compute a figure from your files, and says so; test/e2e-cost.test.mjs compares them with a real first request.
-export const RECORDED_ON = "2026-11-19";
-export const RECORDED_CODEX = "0.170.0";
+export const RECORDED_ON = "2026-12-01";
+export const RECORDED_CODEX = "0.172.0";
 export const RECORDED_MODEL = "gpt-5.5";
 
 /** The base instructions: the first developer message (characters). */
@@ -16,13 +16,13 @@ export const BASE_INSTRUCTIONS_CHARS = 21299;
  * environment block (characters at a working folder of cwdChars characters: the folder's path appears twice, seven times with workspace-write).
  */
 export const BY_SYSTEM = {
-  win32: {"on":"2026-11-19","tools":[["exec_command",2635],["write_stdin",784],["request_user_input",1355],["apply_patch",884],["view_image",371],["get_goal",281],["create_goal",760],["update_goal",2172],["tool_search",699],["web_search",89]],"permissions":{"never":{"read-only":342,"workspace-write":534,"danger-full-access":363},"on-request":{"read-only":3939,"workspace-write":4131,"danger-full-access":3960}},"environment":{"read-only":519,"workspace-write":1180,"danger-full-access":457},"cwdChars":62},
-  linux: {"on":"2026-11-19","tools":[["exec_command",1564],["write_stdin",784],["request_user_input",1355],["apply_patch",846],["view_image",371],["get_goal",281],["create_goal",760],["update_goal",2172],["tool_search",699],["web_search",89]],"permissions":{"never":{"read-only":341,"workspace-write":543,"danger-full-access":362},"on-request":{"read-only":3882,"workspace-write":4084,"danger-full-access":3903}},"environment":{"read-only":507,"workspace-write":1168,"danger-full-access":445},"cwdChars":62},
-  darwin: {"on":"2026-11-19","tools":[["exec_command",1564],["write_stdin",784],["request_user_input",1355],["apply_patch",846],["view_image",371],["get_goal",281],["create_goal",760],["update_goal",2172],["tool_search",699],["web_search",89]],"permissions":{"never":{"read-only":341,"workspace-write":611,"danger-full-access":362},"on-request":{"read-only":3882,"workspace-write":4152,"danger-full-access":3903}},"environment":{"read-only":503,"workspace-write":1164,"danger-full-access":441},"cwdChars":62},
+  win32: {"on":"2026-12-01","tools":[["exec_command",2694],["write_stdin",784],["request_user_input",1355],["apply_patch",884],["view_image",371],["get_goal",281],["create_goal",760],["update_goal",2172],["tool_search",699],["web_search",89]],"permissions":{"never":{"read-only":342,"workspace-write":534,"danger-full-access":363},"on-request":{"read-only":3939,"workspace-write":4131,"danger-full-access":3960}},"environment":{"read-only":519,"workspace-write":1180,"danger-full-access":457},"cwdChars":62},
+  linux: {"on":"2026-12-01","tools":[["exec_command",1529],["write_stdin",784],["request_user_input",1355],["apply_patch",846],["view_image",371],["get_goal",281],["create_goal",760],["update_goal",2172],["tool_search",699],["web_search",89]],"permissions":{"never":{"read-only":341,"workspace-write":543,"danger-full-access":362},"on-request":{"read-only":3882,"workspace-write":4084,"danger-full-access":3903}},"environment":{"read-only":507,"workspace-write":1168,"danger-full-access":445},"cwdChars":62},
+  darwin: {"on":"2026-12-01","tools":[["exec_command",1529],["write_stdin",784],["request_user_input",1355],["apply_patch",846],["view_image",371],["get_goal",281],["create_goal",760],["update_goal",2172],["tool_search",699],["web_search",89]],"permissions":{"never":{"read-only":341,"workspace-write":611,"danger-full-access":362},"on-request":{"read-only":3882,"workspace-write":4152,"danger-full-access":3903}},"environment":{"read-only":503,"workspace-write":1164,"danger-full-access":441},"cwdChars":62},
 };
 
 /**
- * What an enabled MCP server adds to the first request (put to Codex 0.170.0): these tools, after write_stdin, and, for a server that
+ * What an enabled MCP server adds to the first request (put to Codex 0.172.0): these tools, after write_stdin, and, for a server that
  * starts, a line in the deferred tool namespaces (below). The tools of the server itself are not in the request: Codex defers them behind
  * tool_search (2, 3, 30 and 60 tools gave the same request).
  */

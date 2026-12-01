@@ -4,6 +4,14 @@ All notable changes to codex-config-doctor are written here. The format follows 
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-01
+
+Following Codex 0.171.0 and 0.172.0, whose first request turned the weekly real-binary checks red on all three systems from 23 November (runs 45240879429 on 0.171.0 and 46497728475 on 0.172.0; the last green was 0.170.0).
+
+- What changed in the first request is one definition: the `login` parameter of `exec_command` has a new description from 0.171.0 (before: "True runs the shell with -l/-i semantics; false disables them. Defaults to true."; now: "Login-shell startup. In PowerShell, false skips profiles. Keep them enabled for profile-defined commands, even unattended. Omit to inherit."). `exec_command` is 1,529 characters on Linux and macOS (was 1,564) and 2,694 on Windows (was 2,635). Found by putting the first request of 0.170.0, 0.171.0 and 0.172.0, installed side by side, to the fake API and comparing the whole requests, tool by tool and part by part: 0.171.0 and 0.172.0 send the same request, and nothing else moved (the base instructions, the other nine definitions, the `web_search` sizes, the three resource tools of an MCP server, the deferred tool namespaces, the skills, the permissions and the environment are the same as on 0.170.0). So `cost` gains no row; its figures follow the version.
+- The recorded figures come from Codex 0.172.0 (`test/record-oracles.mjs recorded` here on Windows, and the `record` workflow, run 46653347694, on Linux and macOS; run again on today's runner images, 0.171.0 gave the figures of 0.172.0 and 0.170.0 gave those of 19 November on Linux; on the Windows runner, whose shell is named `pwsh`, the environment block is 6 characters shorter than on this machine with every Codex, which the checks allow for). The tool definitions of `cost` are 35 characters smaller on Linux and macOS and 59 larger on Windows than with 0.170.0.
+- README: the `cost` example and the sentences that name the version of the recorded figures.
+
 ## [1.2.1] - 2026-11-19
 
 - A correction to 1.2.0, which said that the `hook-untrusted` line "the bypass flag also runs the hooks of a project that is not trusted" was this tool's error on every version. It was right in one case: before Codex 0.169.0 a run with `sandbox_mode = "danger-full-access"` trusted the folder first (it wrote the entry itself), and with `--dangerously-bypass-hook-trust` the project's `.codex/hooks.json` then ran in the same session (SessionStart and PreToolUse, put to 0.166.0 and 0.168.0). The check of 1.2.0 ran in the default sandbox, where those hooks never ran. The explain page and the README now say both, and the real-binary check covers the danger-full-access run: since 0.169.0 no run trusts a folder by itself, so those hooks do not run. Found by everyhook's bisect of the same Codex change. Closes [#5](https://github.com/nrzz/codex-config-doctor/issues/5).
@@ -32,9 +40,10 @@ Following Codex 0.167.0 to 0.170.0, whose changes turned the weekly real-binary 
 - Found on the way, and written in the pages of `explain` and in what `why` says: `codex exec` with `sandbox_mode = "danger-full-access"` (and with `workspace-write` on Linux and macOS) writes a trusted entry for the working folder into your `config.toml`; a command that no rule decides but that Codex finds dangerous (`rm` with a force option, wherever it is in a script; in PowerShell `Remove-Item -Force`) asks, and is refused with `approval_policy = "never"`, while `git reset` and `git rm` run; `~/.agents/skills` is read on Linux and macOS; `features.prefer_mxc` selects no sandbox where MXC is not available, as on Windows Server 2025; a rules file with an error stops `codex exec` but only warns the terminal UI, which then applies none of your rules; an allow rule for `git`, `rm`, `env`, `sudo`, a shell or an interpreter alone, and for `npm run`, is ignored; an enabled MCP server brings three tools to every request and its own tools are deferred; the lower-case path in Codex's own trust warning is the spelling that works on Windows, and forward slashes are not.
 - Zero tokens for the tool. `lint --markdown` puts at most the number of characters the README states in front of a model, and only if you paste it.
 
+[1.2.2]: https://github.com/nrzz/codex-config-doctor/releases/tag/v1.2.2
 [1.2.1]: https://github.com/nrzz/codex-config-doctor/releases/tag/v1.2.1
 [1.2.0]: https://github.com/nrzz/codex-config-doctor/releases/tag/v1.2.0
 [1.1.0]: https://github.com/nrzz/codex-config-doctor/releases/tag/v1.1.0
 [1.0.0]: https://github.com/nrzz/codex-config-doctor/releases/tag/v1.0.0
 
-[Unreleased]: https://github.com/nrzz/codex-config-doctor/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/nrzz/codex-config-doctor/compare/v1.2.2...HEAD

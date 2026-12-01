@@ -129,7 +129,7 @@ export function permissionsChars(cwd, approval, mode, platform) {
 
 /**
  * The tool definitions of the first request: the recorded ones, with the web_search definition as the configuration makes it (put to Codex
- * 0.163.0 and again to 0.170.0): 89 characters for `cached`, which is the default outside danger-full-access; 88 for `live`, which is the default in
+ * 0.163.0 and again to 0.172.0): 89 characters for `cached`, which is the default outside danger-full-access; 88 for `live`, which is the default in
  * danger-full-access (there `cached` also gives the live one); 114 for `indexed`; and no definition at all for `disabled`.
  */
 export function toolList(c) {
