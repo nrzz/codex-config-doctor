@@ -6,7 +6,7 @@ import { collect } from "../src/collect.mjs";
 import { lint } from "../src/lint.mjs";
 import { makeSys } from "../src/sys.mjs";
 import { withAppServer } from "./app-server.mjs";
-import { fakeApi, gitInit, hookRecords, isMachineNoise, put, runCodex, sandbox, toolOutputs, writeUserConfig } from "./codex-sandbox.mjs";
+import { codexInfo, fakeApi, gitInit, hookRecords, isMachineNoise, put, runCodex, sandbox, toolOutputs, writeUserConfig } from "./codex-sandbox.mjs";
 
 /**
  * `codex exec` in a new world, against the fake API. The spec:
@@ -55,8 +55,15 @@ export function lintWorld(sb, { profile, project = sb.work, env } = {}) {
   return { c, result, ids: result.findings.map((f) => f.id), find: (id) => result.findings.filter((f) => f.id === id) };
 }
 
+/**
+ * From Codex 0.174.0 `codex exec` prints a warning of three or four lines at the start of every run whose approval policy is not "never" (the
+ * default, "on-request", included), and goes on with exit code 0: it is not about the world a check builds, so noise() leaves it out from that
+ * version (and only from that version: before it, these lines would be a finding). The check "approval-deprecated" holds the warning itself.
+ */
+export const APPROVAL_WARNING = /^(WARNING: This thread is configured to ask a human for approval\.|- To review requests yourself, run this turn from the TUI\.|- To change the thread's saved reviewer, pass |- To disable approval prompts for this and future turns, pass )/;
+export const hasApprovalWarning = () => { const [a, b] = (codexInfo().number || "0.0.0").split(".").map(Number); return a > 0 || b >= 174; };
 /** The stderr of a run without the lines of the header and the model's answer: the warnings and errors. */
-export const noise = (err) => String(err).split(/\r?\n/).filter((l) => l && !/^(Reading additional input|OpenAI Codex v|-{4,}|workdir:|model:|provider:|approval:|sandbox:|reasoning|session id:|user$|hello$|codex$|PROBE-DONE|tokens used|\d[\d,]*$)/.test(l));
+export const noise = (err) => String(err).split(/\r?\n/).filter((l) => l && !(hasApprovalWarning() && APPROVAL_WARNING.test(l)) && !/^(Reading additional input|OpenAI Codex v|-{4,}|workdir:|model:|provider:|approval:|sandbox:|reasoning|session id:|user$|hello$|codex$|PROBE-DONE|tokens used|\d[\d,]*$)/.test(l));
 
 /**
  * A thread of the app server (what the terminal UI is built on) with one turn against the fake API, in a new world. The spec is the one of

@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { AppServer } from "./app-server.mjs";
 import { fwd } from "./helpers.mjs";
-import { exec, lintWorld, noise } from "./behave.mjs";
+import { APPROVAL_WARNING, exec, hasApprovalWarning, lintWorld, noise } from "./behave.mjs";
 import { codexInfo, execArgs, fakeApi, gitInit, promptInput, put, runCodex, sandbox, shellCall, skip, skipUnlessWindows, writeUserConfig } from "./codex-sandbox.mjs";
 
 const opts = { skip: skip() };
@@ -343,6 +343,13 @@ test("approval-deprecated: untrusted stops Codex; on-failure starts and gives th
   }
   assert.ok(texts["on-failure"] && texts["on-request"]);
   assert.equal(texts["on-failure"].length, texts["on-request"].length, "the same permissions text, character for character in size");
+  // From Codex 0.174.0 `codex exec` warns, on stderr and with exit code 0, when the approval policy can ask (the default included); "never" is silent
+  for (const [label, top, warns] of [["default", "", true], ["on-request", 'approval_policy = "on-request"\n', true], ["never", 'approval_policy = "never"\n', false]]) {
+    const r = await exec({ label: "e2e-approval-warning", userTop: top });
+    assert.equal(r.code, 0, r.err);
+    const said = String(r.err).split(/\r?\n/).filter((l) => APPROVAL_WARNING.test(l));
+    assert.equal(said.length > 0, warns && hasApprovalWarning(), `Codex ${codexInfo().number}, approval policy ${label}: ${JSON.stringify(said)}`);
+  }
 });
 
 test("feature-alias, feature-unknown, feature-removed, feature-deprecated: what Codex prints for each", opts, async () => {
