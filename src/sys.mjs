@@ -40,6 +40,7 @@ export function makeSys(opts = {}) {
     resolve(target) { return p.isAbsolute(target) ? p.normalize(target) : p.normalize(p.join(cwd, target)); },
     readFile(file) { return safe(() => fs.readFileSync(file)); },
     readText(file) { return decode(safe(() => fs.readFileSync(file))); },
+    readStdin() { return decode(safe(() => fs.readFileSync(0))); },
     stat(file) {
       const s = safe(() => fs.statSync(file));
       return s ? { isFile: s.isFile(), isDir: s.isDirectory(), size: s.size, mtimeMs: s.mtimeMs, executable: isWin ? true : (s.mode & 0o111) !== 0 } : null;

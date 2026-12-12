@@ -5,10 +5,10 @@ import path from "node:path";
 import { decode } from "../src/sys.mjs";
 
 /**
- *   fakeSys({ platform: "win32" | "linux" | "darwin", env, cwd, home, files: { path: text | Buffer }, dirs: [path], release })
+ *   fakeSys({ platform: "win32" | "linux" | "darwin", env, cwd, home, files: { path: text | Buffer }, dirs: [path], release, stdin: text | Buffer | null })
  * The home folder, the working folder and every parent folder of a file are made folders. `env` entries with an undefined value are absent.
  */
-export function fakeSys({ platform = "linux", env = {}, cwd, home, files = {}, dirs = [], release } = {}) {
+export function fakeSys({ platform = "linux", env = {}, cwd, home, files = {}, dirs = [], release, stdin = null } = {}) {
   const isWin = platform === "win32";
   const p = isWin ? path.win32 : path.posix;
   const homeDir = home || (isWin ? "C:\\Users\\me" : "/home/me");
@@ -48,6 +48,7 @@ export function fakeSys({ platform = "linux", env = {}, cwd, home, files = {}, d
     resolve(target) { return abs(target); },
     readFile(file) { const e = table.get(key(abs(file))); return e && e.kind === "file" ? Buffer.from(e.data) : null; },
     readText(file) { return decode(sys.readFile(file)); },
+    readStdin() { return decode(stdin); },
     stat(file) {
       const e = table.get(key(abs(file)));
       if (!e) return null;
