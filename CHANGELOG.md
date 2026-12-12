@@ -4,6 +4,8 @@ All notable changes to codex-config-doctor are written here. The format follows 
 
 ## [Unreleased]
 
+- `why --file -` reads a list of commands from standard input without a temporary file. Named files and single commands are unchanged.
+
 ## [1.2.2] - 2026-12-01
 
 Following Codex 0.171.0, 0.172.0 and 0.174.0 (the first two changed the first request, the last what `codex exec` prints), whose first request turned the weekly real-binary checks red on all three systems from 23 November (runs 45240879429 on 0.171.0 and 46497728475 on 0.172.0; the last green was 0.170.0).
