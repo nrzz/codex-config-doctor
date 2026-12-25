@@ -84,7 +84,25 @@ export async function recordFirstRequest() {
   for (const mode of SANDBOX_MODES) thread[mode] = await captureThread({ approval: "on-request", sandboxMode: mode });
   // an enabled MCP server that starts: the tools Codex adds to the first request, and the line it adds to the deferred tool namespaces
   const mcp = await captureExec({ sandboxMode: "read-only", config: { tables: mcpServer("stub", ["echo", "shout"]) } });
-  return { exec, thread, mcp, codex: codexInfo().number, on: today() };
+  // the skills block with the descriptions back in it (features.omit_skill_descriptions is on by default from Codex 0.176.0)
+  const described = await captureExec({ sandboxMode: "read-only", config: { tables: DESCRIPTIONS_ON } });
+  return { exec, thread, mcp, described, codex: codexInfo().number, on: today() };
+}
+
+/** The user config that puts the descriptions of the skills back into the skills block. */
+export const DESCRIPTIONS_ON = "[features]\nomit_skill_descriptions = false\n";
+
+/** A skills block as its parts: the head up to the roots, the entries (the root of the bundled skills as @R) and the how-to text. */
+function skillsParts(skills) {
+  const head = skills.slice(0, skills.indexOf("### Skill roots\n") + "### Skill roots\n".length);
+  const listAt = skills.indexOf("### Available skills\n");
+  const tailStart = skills.indexOf("### How to use skills");
+  const rootsText = skills.slice(head.length, listAt);
+  const entries = skills.slice(listAt + "### Available skills\n".length, tailStart).replace(/\n$/, "").split("\n").map((l) => l.replace("(file: r0/", "(file: @R/"));
+  const tail = skills.slice(tailStart);
+  const rebuilt = `${head}${rootsText}### Available skills\n${entries.map((l) => l.replace("@R", "r0")).join("\n")}\n${tail}`;
+  if (rebuilt !== skills) throw new Error("the skills block cannot be rebuilt from its parts");
+  return { head, entries, tail };
 }
 
 /** The text of a [mcp_servers.<id>] table for the stand-in server (test/mcp-stub.mjs) with the tools named. */
@@ -101,17 +119,9 @@ const TIMES_IN_ENVIRONMENT = { "read-only": 2, "workspace-write": 7, "danger-ful
  */
 export function recordedSource(m, previous = {}, platform = process.platform) {
   const ro = m.exec["read-only"];
-  const skills = ro.parts.text.skills;
-  const headEnd = skills.indexOf("### Skill roots\n") + "### Skill roots\n".length;
-  const head = skills.slice(0, headEnd);
-  const listAt = skills.indexOf("### Available skills\n");
-  const entriesStart = listAt + "### Available skills\n".length;
-  const tailStart = skills.indexOf("### How to use skills");
-  const rootsText = skills.slice(headEnd, listAt);
-  const entries = skills.slice(entriesStart, tailStart).replace(/\n$/, "").split("\n").map((l) => l.replace("(file: r0/", "(file: @R/"));
-  const tail = skills.slice(tailStart);
-  const rebuilt = `${head}${rootsText}### Available skills\n${entries.map((l) => l.replace("@R", "r0")).join("\n")}\n${tail}`;
-  if (rebuilt !== skills) throw new Error("the skills block cannot be rebuilt from its parts");
+  const { head, entries, tail } = skillsParts(ro.parts.text.skills);
+  const described = skillsParts(m.described.parts.text.skills);
+  if (described.entries.join("\n") === entries.join("\n")) throw new Error("features.omit_skill_descriptions = false did not change the skills block");
   // the tools an enabled MCP server adds to the list
   const base = new Set(ro.parts.tools.map((x) => x[0]));
   const mcpTools = m.mcp.parts.tools.filter((x) => !base.has(x[0]));
@@ -179,11 +189,16 @@ export const NAMESPACE_MCP_PREFIX = ${JSON.stringify(nsPrefix)};
 export const NAMESPACES_TAIL = ${JSON.stringify(nsTail)};
 
 // The skills block, as Codex builds it: the head, one line for each root (\`rN\`), the entries, the tail. The four skills Codex bundles are
-// in $CODEX_HOME/skills/.system; the entries below name that root @R.
+// in $CODEX_HOME/skills/.system; the entries below name that root @R. From Codex 0.176.0 an entry is the name and the path only
+// (features.omit_skill_descriptions is on by default); the SKILLS_DESCRIBED_* parts are the block with that flag turned off.
 export const SKILLS_HEAD = ${JSON.stringify(head)};
 export const SKILLS_LIST_HEAD = ${JSON.stringify("### Available skills\n")};
 export const SKILLS_BUNDLED = ${JSON.stringify(entries, null, 2)};
 export const SKILLS_TAIL = ${JSON.stringify(tail)};
+
+export const SKILLS_DESCRIBED_HEAD = ${JSON.stringify(described.head)};
+export const SKILLS_DESCRIBED_BUNDLED = ${JSON.stringify(described.entries, null, 2)};
+export const SKILLS_DESCRIBED_TAIL = ${JSON.stringify(described.tail)};
 `;
 }
 
