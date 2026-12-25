@@ -23,11 +23,12 @@ It reads your Codex CLI configuration and changes nothing. Zero tokens: it runs 
            what is wrong: each finding has an id, a severity (error, warning, note), the file and
            line, what Codex does about it, and the fix. Exit 1 on an error or a warning.
            --markdown is the short form to paste into an agent (at most 12 findings)
-  why      [--file <list>] [<command>] [--project <dir>] [--profile <name>] [--shell bash|powershell]
+  why      [--file <list|->] [<command>] [--project <dir>] [--profile <name>] [--shell bash|powershell]
            what Codex does with this shell command under the approval policy, the sandbox and the
            rules: runs inside the sandbox, asks first, runs outside the sandbox through an allow
            rule, is forbidden, or is split into parts that are judged separately. Exit 1 when
-           Codex would refuse it. Quote the command: why "git status && rm -rf build"
+           Codex would refuse it. --file - reads one command per line from standard input.
+           Quote a single command: why "git status && rm -rf build"
   agents   [--project <dir>] [--profile <name>] [--print]
            the AGENTS.md files in order, each included, cut or left out against
            project_doc_max_bytes, and the size of the text; --print prints that text exactly as
@@ -170,8 +171,7 @@ export async function main(argv, io = {}) {
       }
       case "why": {
         if (o.file !== undefined) {
-          const filePath = sys.resolve(o.file);
-          const text = sys.readText(filePath);
+          const text = o.file === "-" ? sys.readStdin() : sys.readText(sys.resolve(o.file));
           if (text === null) throw new UsageError(`cannot read "${o.file}"`);
           const lines = text
             .split(/\r?\n/)

@@ -60,11 +60,12 @@ It reads your Codex CLI configuration and changes nothing. Zero tokens: it runs 
            what is wrong: each finding has an id, a severity (error, warning, note), the file and
            line, what Codex does about it, and the fix. Exit 1 on an error or a warning.
            --markdown is the short form to paste into an agent (at most 12 findings)
-  why      [--file <list>] [<command>] [--project <dir>] [--profile <name>] [--shell bash|powershell]
+  why      [--file <list|->] [<command>] [--project <dir>] [--profile <name>] [--shell bash|powershell]
            what Codex does with this shell command under the approval policy, the sandbox and the
            rules: runs inside the sandbox, asks first, runs outside the sandbox through an allow
            rule, is forbidden, or is split into parts that are judged separately. Exit 1 when
-           Codex would refuse it. Quote the command: why "git status && rm -rf build"
+           Codex would refuse it. --file - reads one command per line from standard input.
+           Quote a single command: why "git status && rm -rf build"
   agents   [--project <dir>] [--profile <name>] [--print]
            the AGENTS.md files in order, each included, cut or left out against
            project_doc_max_bytes, and the size of the text; --print prints that text exactly as
@@ -309,6 +310,12 @@ asks              npm publish
 forbidden         git status && rm -rf build
 
 3 commands: 1 outside-sandbox, 1 asks, 1 forbidden.
+```
+
+Use `why --file -` to read the same format from standard input instead of saving a list:
+
+```sh
+printf '%s\n' 'git status' 'git log -1' | codex-config-doctor why --file -
 ```
 
 On Windows with no sandbox selected there is nothing to run a command in, so every command that no allow rule covers asks, even `echo hi`:

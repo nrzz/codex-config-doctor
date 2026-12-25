@@ -168,7 +168,7 @@ test("why: exit 0 when Codex would run or ask, 1 when it would refuse; the JSON 
   assert.deepEqual([doc.ok, doc.outcome, doc.decision, doc.command, doc.shellCommand], [false, "forbidden", "forbidden", "why", "rm -rf build"]);
 });
 
-test("why --file: judge many commands at once, comments, blank lines, CRLF, --json and exit codes", () => {
+test("why --file: judge commands from a file or stdin with the same output and exit code", async () => {
   const w = disk({
     "config.toml": "",
     "rules/default.rules": [
@@ -244,6 +244,44 @@ test("why --file: judge many commands at once, comments, blank lines, CRLF, --js
   assert.equal(emptyJson.code, 2);
   assert.equal(JSON.parse(emptyJson.out).ok, false);
   assert.match(JSON.parse(emptyJson.out).error, /no command found in "empty\.txt"/);
+
+  // The pipe uses the same line parsing, reporting and exit codes as a file.
+  const input = fs.readFileSync(path.join(w.work, "commands.txt"), "utf8");
+  const stream = cli(w, ["why", "--file", "-", "--shell", "bash"], { input });
+  assert.equal(stream.code, r.code);
+  assert.equal(stream.out, r.out);
+
+  const streamJson = cli(w, ["why", "--file=-", "--shell", "bash", "--json"], { input });
+  assert.equal(streamJson.code, jRes.code);
+  assert.deepEqual(JSON.parse(streamJson.out), doc);
+
+  const safeStream = cli(w, ["why", "--file", "-", "--shell", "bash"], {
+    input: fs.readFileSync(path.join(w.work, "safe.txt"), "utf8"),
+  });
+  assert.equal(safeStream.code, 0);
+  assert.equal(safeStream.out, safe.out);
+
+  for (const input of ["", " \r\n# only a comment\r\n"]) {
+    const emptyStream = cli(w, ["why", "--file", "-", "--json"], { input });
+    assert.equal(emptyStream.code, 2);
+    assert.match(JSON.parse(emptyStream.out).error, /no command found in "-"/);
+  }
+
+  // A fake Windows pipe is separate from the filesystem, including a file literally named "-".
+  const piped = world({ "work/-": "echo from file" }, {
+    platform: "win32", extra: { stdin: "echo from pipe" },
+  }).m.sys;
+  let written = "";
+  const io = { sys: piped, stdout: { write(text) { written += text; } }, stderr: { write() {} } };
+  assert.equal(await main(["why", "--file", "-", "--json"], io), 0);
+  assert.equal(JSON.parse(written).results[0].shellCommand, "echo from pipe");
+
+  // Do not look for stdin when a single command or a named file is provided.
+  const noPipe = world({ "work/commands.txt": "git status" }).m.sys;
+  noPipe.readStdin = () => { assert.fail("stdin must not be read"); };
+  const noPipeIo = { ...io, sys: noPipe };
+  assert.equal(await main(["why", "git status"], noPipeIo), 0);
+  assert.equal(await main(["why", "--file", "commands.txt"], noPipeIo), 0);
 
   // Both file and positional command -> exit code 2
   const both = cli(w, ["why", "--file", "commands.txt", "git status"]);
